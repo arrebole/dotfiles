@@ -21,6 +21,12 @@ zinit light romkatv/powerlevel10k
 # 自定义补全: claude / codex / pi（须在 compinit 之前加入 fpath）
 fpath=("$XDG_CONFIG_HOME/zsh/completions" $fpath)
 
+# rex 命令行补全
+if (( $+commands[rex] )) && [[ ! -s "${ZINIT[COMPLETIONS_DIR]}/_rex" ]]; then
+    mkdir -p -- "${ZINIT[COMPLETIONS_DIR]}" &&
+        rex completion zsh > "${ZINIT[COMPLETIONS_DIR]}/_rex"
+fi
+
 # 加载补全数据
 ZINIT[ZCOMPDUMP_PATH]="$HOME/.cache/zsh/zcompdump"
 autoload -Uz compinit
