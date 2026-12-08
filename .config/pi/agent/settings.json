@@ -1,6 +1,5 @@
 {
   "tuiMode": "fullscreen",
-  "showCacheMissNotices": true,
   "defaultTools": ["+codemode", "+tool_search", "+grep", "+find"],
   "packages": [
     {
@@ -11,5 +10,11 @@
       "skills": [],
       "prompts": []
     }
-  ]
+  ],
+  "notices": {
+    "cacheMisses": true,
+    "cacheWarming": true,
+    "compactionCosts": true,
+    "reasoningDrops": true
+  }
 }
