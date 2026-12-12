@@ -366,8 +366,8 @@
           }
         },
         {
-          "id": "claude-sonnet-5.5",
-          "name": "claude-sonnet-5-5",
+          "id": "claude-connect-5-5",
+          "name": "Claude Connect 5.5",
           "reasoning": true,
           "thinkingLevelMap": {
             "low": "low",
@@ -387,6 +387,51 @@
             "output": 10,
             "cacheRead": 0.1,
             "cacheWrite": 2.5
+          }
+        },
+        {
+          "id": "gemini-4-neon",
+          "name": "Gemini 4 Neon",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "low": "low",
+            "medium": "medium",
+            "high": "high",
+            "xhigh": "xhigh"
+          },
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 1048576,
+          "maxTokens": 65536,
+          "cost": {
+            "input": 3,
+            "output": 15,
+            "cacheRead": 0.15,
+            "cacheWrite": 3
+          }
+        },
+        {
+          "id": "gemini-4-carbon",
+          "name": "Gemini 4 Carbon",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "low": "low",
+            "medium": "medium",
+            "high": "high"
+          },
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 1048576,
+          "maxTokens": 65536,
+          "cost": {
+            "input": 4,
+            "output": 20,
+            "cacheRead": 0.2,
+            "cacheWrite": 4
           }
         },
         {
@@ -542,4 +587,3 @@
     }
   }
 }
-
