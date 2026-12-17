@@ -1,0 +1,130 @@
+# websearch 
+
+[websearch.exa]
+name = "Exa Search"
+baseUrl = "https://api.exa.ai"
+
+[[websearch.exa.keys]]
+name = "default"
+apiKey = "-"
+
+[websearch.firecrawl]
+name = "Firecrawl Search"
+baseUrl = "https://api.firecrawl.dev"
+
+[[websearch.firecrawl.keys]]
+name = "default"
+apiKey = "-"
+
+[websearch.tavily]
+name = "Tavily Search"
+baseUrl = "https://api.tavily.com"
+
+[[websearch.tavily.keys]]
+name = "default"
+apiKey = "-"
+
+# 官方模型
+
+[providers.deepseek]
+baseUrl = "https://api.deepseek.com/anthropic"
+api = "anthropic-messages"
+
+[[providers.deepseek.keys]]
+name = "default"
+apiKey = "-"
+models = [
+  "deepseek-flash",
+]
+
+[providers.bigmodel]
+baseUrl = "https://open.bigmodel.cn/api/anthropic"
+api = "anthropic-messages"
+
+[[providers.bigmodel.keys]]
+name = "default"
+apiKey = "-"
+models = [
+  "glm-5.3",
+  "glm-5.3-flashx",
+  "glm-5.3-flash",
+]
+
+[providers.moonshot]
+baseUrl = "https://api.moonshot.cn/v1"
+api = "openai-completions"
+
+[[providers.moonshot.keys]]
+name = "default"
+apiKey = "-"
+models = [
+  "kimi-k3.1-pro",
+  "kimi-k3.1-pro-highspeed",
+]
+
+[providers.dashscope]
+baseUrl = "https://dashscope.aliyuncs.com/compatible-mode/v1"
+api = "openai-completions"
+
+[[providers.dashscope.keys]]
+name = "default"
+apiKey = "-"
+models = [
+  "qwen4-max",
+]
+
+[providers.xiaomimimo]
+baseUrl = "https://api.xiaomimimo.com/anthropic"
+api = "anthropic-messages"
+
+[[providers.xiaomimimo.keys]]
+name = "default"
+apiKey = "-"
+models = [
+  "mimo-v2.6-pro-ultraspeed",
+  "mimo-v2.6-pro",
+  "mimo-v2.6-flash",
+]
+
+[providers.minimaxi]
+baseUrl = "https://api.minimaxi.com/anthropic"
+api = "anthropic-messages"
+
+[[providers.minimaxi.keys]]
+name = "default"
+apiKey = "-"
+models = [
+  "MiniMax-M4",
+]
+
+
+# 第三方中转站
+
+[providers.magpie]
+baseUrl = "http://10.60.1.11:3425"
+api = "anthropic-messages"
+
+[[providers.magpie.keys]]
+name = "default"
+apiKey = "-"
+models = [
+  "claude-feble-5.2",
+  "claude-opus-5.5",
+  "claude-connect-5-5",
+  "gemini-4-neon",
+  "gemini-4-carbon",
+  "kimi-k3",
+  "minimax-m4",
+]
+
+[providers.magpie-responses]
+baseUrl = "http://10.60.1.11:3425/v1"
+api = "openai-responses"
+
+[[providers.magpie-responses.keys]]
+name = "default"
+apiKey = "-"
+models = [
+  "gpt-6-3-astra",
+  "deepseek-flash",
+]
