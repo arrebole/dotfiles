@@ -16,6 +16,3 @@ wire_api = "responses"
 requires_openai_auth = true
 base_url = "http://127.0.0.1:3425/v1"
 experimental_bearer_token = "magpie"
-
-[features]
-multi_agent = true
