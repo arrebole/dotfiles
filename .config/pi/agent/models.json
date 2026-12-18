@@ -5,28 +5,6 @@
       "api": "anthropic-messages",
       "models": [
         {
-          "id": "deepseek-v4-pro",
-          "name": "DeepSeek-V4-Pro",
-          "thinkingLevelMap": {
-            "max": "max"
-          },
-          "compat": {
-            "forceAdaptiveThinking": true
-          },
-          "input": [
-            "text"
-          ],
-          "reasoning": true,
-          "contextWindow": 1000000,
-          "maxTokens": 384000,
-          "cost": {
-            "input": 1.32,
-            "output": 3.96,
-            "cacheRead": 0.044,
-            "cacheWrite": 0
-          }
-        },
-        {
           "id": "deepseek-flash",
           "name": "DeepSeek-V4.1-Flash",
           "thinkingLevelMap": {
@@ -41,285 +19,17 @@
           ],
           "reasoning": true,
           "contextWindow": 1000000,
-          "maxTokens": 384000,
-          "cost": {
-            "input": 0.3,
-            "output": 1.2,
-            "cacheRead": 0.006,
-            "cacheWrite": 0
-          }
+          "maxTokens": 384000
         }
       ]
     },
-    "open.bigmodel.cn/default": {
-      "baseUrl": "https://open.bigmodel.cn/api/anthropic",
+    "api.aiportx.com/claude": {
+      "baseUrl": "https://api.aiportx.com",
       "api": "anthropic-messages",
       "models": [
         {
-          "id": "glm-5.3",
-          "name": "GLM-5.3",
-          "reasoning": true,
-          "input": [
-            "text"
-          ],
-          "contextWindow": 1000000,
-          "maxTokens": 131072,
-          "cost": {
-            "input": 1.18220777,
-            "output": 4.13772721,
-            "cacheRead": 0.29555194,
-            "cacheWrite": 0
-          }
-        },
-        {
-          "id": "glm-5.3-flashx",
-          "name": "GLM-5.3-FlashX",
-          "reasoning": true,
-          "input": [
-            "text",
-            "image"
-          ],
-          "contextWindow": 1000000,
-          "maxTokens": 131072,
-          "cost": {
-            "input": 0.29555194,
-            "output": 1.03443179,
-            "cacheRead": 0.0842323,
-            "cacheWrite": 0
-          }
-        },
-        {
-          "id": "glm-5.3-flash",
-          "name": "GLM-5.3-Flash",
-          "reasoning": true,
-          "input": [
-            "text",
-            "image"
-          ],
-          "contextWindow": 1000000,
-          "maxTokens": 131072,
-          "cost": {
-            "input": 0.05911039,
-            "output": 0.20688636,
-            "cacheRead": 0.01699424,
-            "cacheWrite": 0
-          }
-        }
-      ]
-    },
-    "api.moonshot.cn/default": {
-      "baseUrl": "https://api.moonshot.cn/v1",
-      "api": "openai-completions",
-      "models": [
-        {
-          "id": "kimi-k3.1-pro",
-          "name": "Kimi K3.1 Pro",
-          "reasoning": true,
-          "input": [
-            "text",
-            "image"
-          ],
-          "contextWindow": 1048576,
-          "maxTokens": 131072,
-          "thinkingLevelMap": {
-            "off": null,
-            "minimal": null,
-            "low": "low",
-            "medium": null,
-            "high": "high",
-            "xhigh": null,
-            "max": "max"
-          },
-          "compat": {
-            "supportsStore": false,
-            "supportsDeveloperRole": false,
-            "supportsReasoningEffort": true,
-            "maxTokensField": "max_tokens",
-            "supportsStrictMode": false,
-            "thinkingFormat": "openai",
-            "requiresReasoningContentOnAssistantMessages": true,
-            "deferredToolsMode": "kimi"
-          },
-          "cost": {
-            "input": 2,
-            "output": 10,
-            "cacheRead": 0.2,
-            "cacheWrite": 2
-          }
-        },
-        {
-          "id": "kimi-k3.1-pro-highspeed",
-          "name": "Kimi K3.1 Pro Highspeed",
-          "reasoning": true,
-          "input": [
-            "text",
-            "image"
-          ],
-          "contextWindow": 1048576,
-          "maxTokens": 131072,
-          "thinkingLevelMap": {
-            "off": null,
-            "minimal": null,
-            "low": "low",
-            "medium": null,
-            "high": "high",
-            "xhigh": null,
-            "max": "max"
-          },
-          "compat": {
-            "supportsStore": false,
-            "supportsDeveloperRole": false,
-            "supportsReasoningEffort": true,
-            "maxTokensField": "max_tokens",
-            "supportsStrictMode": false,
-            "thinkingFormat": "openai",
-            "requiresReasoningContentOnAssistantMessages": true,
-            "deferredToolsMode": "kimi"
-          },
-          "cost": {
-            "input": 4,
-            "output": 20,
-            "cacheRead": 0.2,
-            "cacheWrite": 4
-          }
-        }
-      ]
-    },
-    "dashscope.aliyuncs.com/default": {
-      "api": "openai-completions",
-      "baseUrl": "https://dashscope.aliyuncs.com/compatible-mode/v1",
-      "models": [
-        {
-          "id": "qwen4-max",
-          "name": "Qwen4 Max",
-          "input": [
-            "text",
-            "image"
-          ],
-          "reasoning": true,
-          "contextWindow": 1000000,
-          "maxTokens": 262144,
-          "compat": {
-            "thinkingFormat": "qwen",
-            "supportsReasoningEffort": false,
-            "requiresReasoningContentOnAssistantMessages": true
-          },
-          "cost": {
-            "input": 1.4777597,
-            "output": 4.4332791,
-            "cacheRead": 0.07388799,
-            "cacheWrite": 0
-          }
-        }
-      ]
-    },
-    "api.xiaomimimo.com/default": {
-      "baseUrl": "https://api.xiaomimimo.com/anthropic",
-      "api": "anthropic-messages",
-      "models": [
-        {
-          "id": "mimo-v2.6-pro-ultraspeed",
-          "name": "MiMo-V2.6-Pro-UltraSpeed",
-          "reasoning": true,
-          "input": [
-            "text",
-            "image"
-          ],
-          "contextWindow": 1000000,
-          "maxTokens": 131072,
-          "compat": {
-            "requiresReasoningContentOnAssistantMessages": true,
-            "thinkingFormat": "deepseek"
-          },
-          "cost": {
-            "input": 4.35,
-            "output": 8.7,
-            "cacheRead": 0.036,
-            "cacheWrite": 0
-          }
-        },
-        {
-          "id": "mimo-v2.6-pro",
-          "name": "MiMo-V2.6-Pro",
-          "reasoning": true,
-          "input": [
-            "text",
-            "image"
-          ],
-          "contextWindow": 1000000,
-          "maxTokens": 131072,
-          "compat": {
-            "requiresReasoningContentOnAssistantMessages": true,
-            "thinkingFormat": "deepseek"
-          },
-          "cost": {
-            "input": 0.435,
-            "output": 0.87,
-            "cacheRead": 0.0036,
-            "cacheWrite": 0
-          }
-        },
-        {
-          "id": "mimo-v2.6-flash",
-          "name": "MiMo-V2.6-Flash",
-          "reasoning": true,
-          "input": [
-            "text",
-            "image"
-          ],
-          "contextWindow": 1000000,
-          "maxTokens": 131072,
-          "compat": {
-            "requiresReasoningContentOnAssistantMessages": true,
-            "thinkingFormat": "deepseek"
-          },
-          "cost": {
-            "input": 0.14,
-            "output": 0.28,
-            "cacheRead": 0.0028,
-            "cacheWrite": 0
-          }
-        }
-      ]
-    },
-    "api.minimaxi.com/default": {
-      "baseUrl": "https://api.minimaxi.com/anthropic",
-      "api": "anthropic-messages",
-      "models": [
-        {
-          "id": "MiniMax-M4",
-          "name": "MiniMax-M4",
-          "reasoning": true,
-          "thinkingLevelMap": {
-            "minimal": "low",
-            "low": "low",
-            "medium": "medium",
-            "high": "high",
-            "xhigh": "xhigh",
-            "max": "max"
-          },
-          "input": [
-            "text",
-            "image"
-          ],
-          "contextWindow": 1000000,
-          "maxTokens": 262144,
-          "cost": {
-            "input": 0.8,
-            "output": 3.1,
-            "cacheRead": 0.05,
-            "cacheWrite": 0
-          }
-        }
-      ]
-    },
-    "magpie/default": {
-      "baseUrl": "http://10.60.1.11:3425",
-      "api": "anthropic-messages",
-      "models": [
-        {
-          "id": "claude-feble-5.2",
-          "name": "claude-feble-5-2",
+          "id": "claude-fable-5-2",
+          "name": "Claude Fable 5.2",
           "reasoning": true,
           "thinkingLevelMap": {
             "low": "low",
@@ -328,22 +38,20 @@
             "xhigh": "xhigh",
             "max": "max"
           },
+          "compat": {
+            "forceAdaptiveThinking": true,
+            "supportsTemperature": false
+          },
           "input": [
             "text",
             "image"
           ],
           "contextWindow": 1000000,
-          "maxTokens": 128000,
-          "cost": {
-            "input": 8,
-            "output": 40,
-            "cacheRead": 0.2,
-            "cacheWrite": 10
-          }
+          "maxTokens": 128000
         },
         {
-          "id": "claude-opus-5.5",
-          "name": "claude-opus-5-5",
+          "id": "claude-opus-5-5",
+          "name": "Claude Opus 5.5",
           "reasoning": true,
           "thinkingLevelMap": {
             "low": "low",
@@ -352,22 +60,20 @@
             "xhigh": "xhigh",
             "max": "max"
           },
+          "compat": {
+            "forceAdaptiveThinking": true,
+            "supportsTemperature": false
+          },
           "input": [
             "text",
             "image"
           ],
           "contextWindow": 1000000,
-          "maxTokens": 128000,
-          "cost": {
-            "input": 4,
-            "output": 20,
-            "cacheRead": 0.2,
-            "cacheWrite": 5
-          }
+          "maxTokens": 128000
         },
         {
-          "id": "claude-connect-5-5",
-          "name": "Claude Connect 5.5",
+          "id": "claude-sonnet-5-5",
+          "name": "Claude Sonnet 5.5",
           "reasoning": true,
           "thinkingLevelMap": {
             "low": "low",
@@ -376,19 +82,23 @@
             "xhigh": "xhigh",
             "max": "max"
           },
+          "compat": {
+            "forceAdaptiveThinking": true,
+            "supportsTemperature": false
+          },
           "input": [
             "text",
             "image"
           ],
           "contextWindow": 1000000,
-          "maxTokens": 128000,
-          "cost": {
-            "input": 2,
-            "output": 10,
-            "cacheRead": 0.1,
-            "cacheWrite": 2.5
-          }
-        },
+          "maxTokens": 128000
+        }
+      ]
+    },
+    "api.aiportx.com/gemini": {
+      "baseUrl": "https://api.aiportx.com/v1beta",
+      "api": "google-generative-ai",
+      "models": [
         {
           "id": "gemini-4-neon",
           "name": "Gemini 4 Neon",
@@ -404,13 +114,7 @@
             "image"
           ],
           "contextWindow": 1048576,
-          "maxTokens": 65536,
-          "cost": {
-            "input": 3,
-            "output": 15,
-            "cacheRead": 0.15,
-            "cacheWrite": 3
-          }
+          "maxTokens": 65536
         },
         {
           "id": "gemini-4-carbon",
@@ -426,65 +130,17 @@
             "image"
           ],
           "contextWindow": 1048576,
-          "maxTokens": 65536,
-          "cost": {
-            "input": 4,
-            "output": 20,
-            "cacheRead": 0.2,
-            "cacheWrite": 4
-          }
-        },
+          "maxTokens": 32768
+        }
+      ]
+    },
+    "api.aiportx.com/codex": {
+      "baseUrl": "https://api.aiportx.com/v1",
+      "api": "openai-responses",
+      "models": [
         {
-          "id": "kimi-k3",
-          "name": "Kimi K3",
-          "reasoning": true,
-          "thinkingLevelMap": {
-            "low": "low",
-            "high": "high",
-            "max": "max"
-          },
-          "input": [
-            "text",
-            "image"
-          ],
-          "contextWindow": 1048576,
-          "maxTokens": 131072,
-          "cost": {
-            "input": 3,
-            "output": 15,
-            "cacheRead": 0.3,
-            "cacheWrite": 3
-          }
-        },
-        {
-          "id": "minimax-m4",
-          "name": "MiniMax-M4",
-          "reasoning": true,
-          "thinkingLevelMap": {
-            "low": "low",
-            "medium": "medium",
-            "high": "high",
-            "xhigh": "xhigh",
-            "max": "max"
-          },
-          "input": [
-            "text",
-            "image"
-          ],
-          "contextWindow": 1000000,
-          "maxTokens": 262144,
-          "cost": {
-            "input": 0.8,
-            "output": 3.1,
-            "cacheRead": 0.05,
-            "cacheWrite": 0
-          }
-        },
-        {
-          "id": "gpt-6-3-astra",
+          "id": "gpt-6.3-astra",
           "name": "GPT-6.3 Astra",
-          "api": "openai-responses",
-          "baseUrl": "http://10.60.1.11:3425/v1",
           "reasoning": true,
           "thinkingLevelMap": {
             "low": "low",
@@ -498,24 +154,43 @@
             "image"
           ],
           "contextWindow": 922000,
-          "maxTokens": 128000,
-          "cost": {
-            "input": 8,
-            "output": 40,
-            "cacheRead": 0.4,
-            "cacheWrite": 10
-          }
-        },
+          "maxTokens": 128000
+        }
+      ]
+    },
+    "api.aiportx.com/cn": {
+      "baseUrl": "https://api.aiportx.com/v1",
+      "api": "openai-responses",
+      "models": [
         {
-          "id": "deepseek-flash",
-          "name": "DeepSeek-V4.1-Flash",
-          "api": "openai-responses",
-          "baseUrl": "http://10.60.1.11:3425/v1",
+          "id": "deepseek-v4.1-flash",
+          "name": "DeepSeek V4.1 Flash",
           "reasoning": true,
           "thinkingLevelMap": {
-            "off": "none",
+            "minimal": null,
             "low": "low",
+            "medium": null,
             "high": "high",
+            "xhigh": null,
+            "max": "max"
+          },
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 1000000,
+          "maxTokens": 384000
+        },
+        {
+          "id": "kimi-k3.1-pro",
+          "name": "Kimi K3.1 Pro",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "minimal": null,
+            "low": "low",
+            "medium": null,
+            "high": "high",
+            "xhigh": null,
             "max": "max"
           },
           "input": [
@@ -523,13 +198,47 @@
             "image"
           ],
           "contextWindow": 1048576,
-          "maxTokens": 393216,
-          "cost": {
-            "input": 0.15,
-            "output": 0.6,
-            "cacheRead": 0.003,
-            "cacheWrite": 0
-          }
+          "maxTokens": 1048576
+        },
+        {
+          "id": "minimax-m4",
+          "name": "MiniMax M4",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "off": null,
+            "minimal": null,
+            "low": "low",
+            "medium": "medium",
+            "high": "high",
+            "xhigh": "xhigh",
+            "max": "max"
+          },
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 1000000,
+          "maxTokens": 262144
+        },
+        {
+          "id": "glm-5.4",
+          "name": "GLM-5.4",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "off": null,
+            "minimal": null,
+            "low": "low",
+            "medium": null,
+            "high": "high",
+            "xhigh": null,
+            "max": "max"
+          },
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 1000000,
+          "maxTokens": 131072
         }
       ]
     }
