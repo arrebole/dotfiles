@@ -6,21 +6,27 @@ set -eu
 
 input=$(cat)
 
-json() {
-    printf '%s' "$input" | jq -r "$1"
-}
-
-model=$(json '.model.display_name')
-cwd=$(json '.workspace.current_dir')
-think=$(json '.effort.level // "-"')
-transcript=$(json '.transcript_path // ""')
-# 上下文体积 = 下一轮要重读的那些 token（新输入 + 两个 cache 半区）。
-# 不算 output_tokens：它不进下一轮的上下文，算上会让这个数字跟 used_percentage
-# 对不上（百分比只按这三项算），而且响应边流边涨，同一份上下文会来回跳。
-context_tokens=$(json '(.context_window.current_usage.input_tokens // 0) + (.context_window.current_usage.cache_creation_input_tokens // 0) + (.context_window.current_usage.cache_read_input_tokens // 0)')
-context_percentage=$(json '.context_window.used_percentage // 0')
-added=$(json '.cost.total_lines_added // 0')
-removed=$(json '.cost.total_lines_removed // 0')
+# 一次 jq 取齐所有字段，每行一个，顺序与下面的 read 一一对应。
+# 上下文体积 = 下一轮要重读的那些 token（新输入 + 两个 cache 半区），不算 output_tokens，
+# 与 used_percentage 的口径一致。
+fields=$(printf '%s' "$input" | jq -r '
+    (.context_window.current_usage // {}) as $u
+    | (.model.display_name // "-"),
+      (.workspace.current_dir // .cwd // ""),
+      (.effort.level // "-"),
+      (.transcript_path // ""),
+      (($u.input_tokens // 0) + ($u.cache_creation_input_tokens // 0) + ($u.cache_read_input_tokens // 0)),
+      (.context_window.used_percentage // 0)')
+{
+    IFS= read -r model
+    IFS= read -r cwd
+    IFS= read -r think
+    IFS= read -r transcript
+    IFS= read -r context_tokens
+    IFS= read -r context_percentage
+} <<EOF
+$fields
+EOF
 
 # ---------------------------------------------------------------------------
 # 配色 —— Catppuccin Mocha 24bit 真实色（与 tmux 状态栏同一组取值）
@@ -73,11 +79,15 @@ esac
 #   77 组重复全部连续且逐字相同），所以「和上一行同 message.id 就跳过」就能精确
 #   去重，不必维护 id 集合。非连续重复不存在。
 #
-# 范围：主 transcript + <session-id>/subagents/agent-*.jsonl。subagent 烧的 token
+# 范围：主 transcript + <session-id>/subagents/ 下所有 agent-*.jsonl（含 workflows/wf_*/）。subagent 烧的 token
 #   也是这个会话烧的，一并计入；主 transcript 里若出现 isSidechain 行则跳过
 #   （CLI 将来改成内联时不会和独立文件重复计数，这也是 ccstatusline PR#441 的守卫）。
 #   注意 subagent 的 transcript 只记 input/cache，output 恒为 0（CLI 现状），
 #   所以它们的 output 会少算一点点。
+scan_range() {   # 文件 起始offset 结束offset
+    tail -c "+$(( $2 + 1 ))" "$1" 2>/dev/null | head -c "$(( $3 - $2 ))"
+}
+
 scan_transcript() {
     scan_file=$1
     scan_side=$2                  # 1 = 连 isSidechain 行一起算（subagent 自己那份）
@@ -96,34 +106,44 @@ scan_transcript() {
         scan_off=0 scan_last= scan_i=0 scan_o=0 scan_c=0 scan_r=0
     fi
 
-    if [ "$scan_size" -gt "${scan_off:-0}" ]; then
-        scan_new=$(tail -c "+$(( ${scan_off:-0} + 1 ))" "$scan_file" 2>/dev/null \
-            | jq -n -r --arg last "${scan_last:-}" --arg side "$scan_side" '
-                reduce inputs as $r ({last: $last, i: 0, o: 0, c: 0, r: 0};
-                    if $r.message.usage == null then .
-                    elif $side != "1" and $r.isSidechain == true then .
+    # 只处理 [scan_off, scan_end)：上限钉死在刚取到的 size，之后追加的内容留给下一轮；
+    # 末尾没写完的半行也退回去，保证 offset 永远落在行首。
+    scan_end=$scan_size
+    if [ "$scan_size" -gt "$scan_off" ]; then
+        read -r scan_nl scan_tail <<EOF
+$(scan_range "$scan_file" "$scan_off" "$scan_end" | tail -n 1 | wc -lc)
+EOF
+        [ "$scan_nl" -gt 0 ] || scan_end=$(( scan_size - scan_tail ))
+    fi
+
+    if [ "$scan_end" -gt "$scan_off" ]; then
+        # 逐行解析，坏行跳过；jq 整体失败则沿用旧状态，下一轮再试。
+        scan_new=$(scan_range "$scan_file" "$scan_off" "$scan_end" \
+            | jq -nRr --arg last "${scan_last:-}" --arg side "$scan_side" '
+                reduce (inputs | fromjson? | objects | select(.message.usage?)) as $r
+                    ({last: $last, i: 0, o: 0, c: 0, r: 0};
+                    if $side != "1" and $r.isSidechain == true then .
                     elif $r.isApiErrorMessage == true then .
-                    elif ($r.message.id // "") == .last then .
-                    else {last: ($r.message.id // ""),
-                          i: (.i + ($r.message.usage.input_tokens // 0)),
-                          o: (.o + ($r.message.usage.output_tokens // 0)),
-                          c: (.c + ($r.message.usage.cache_creation_input_tokens // 0)),
-                          r: (.r + ($r.message.usage.cache_read_input_tokens // 0))}
+                    elif ($r.message.id // "-") == .last then .
+                    else $r.message.usage as $u
+                        | .last = ($r.message.id // "-")
+                        | .i += ($u.input_tokens // 0)
+                        | .o += ($u.output_tokens // 0)
+                        | .c += ($u.cache_creation_input_tokens // 0)
+                        | .r += ($u.cache_read_input_tokens // 0)
                     end)
-                | "\(.last) \(.i) \(.o) \(.c) \(.r)"' 2>/dev/null)
-        # 解析失败（比如文件正写到一半）就保持原状态，下一轮再试，宁可少算不跳号。
+                | "\(if .last == "" then "-" else .last end) \(.i) \(.o) \(.c) \(.r)"' 2>/dev/null) || scan_new=
         if [ -n "$scan_new" ]; then
             read -r scan_last scan_di scan_do scan_dc scan_dr <<EOF
 $scan_new
 EOF
-            scan_i=$(( ${scan_i:-0} + ${scan_di:-0} ))
-            scan_o=$(( ${scan_o:-0} + ${scan_do:-0} ))
-            scan_c=$(( ${scan_c:-0} + ${scan_dc:-0} ))
-            scan_r=$(( ${scan_r:-0} + ${scan_dr:-0} ))
-            scan_off=$scan_size
-            printf '%s %s %s %s %s %s\n' "$scan_off" "$scan_last" \
-                "$scan_i" "$scan_o" "$scan_c" "$scan_r" > "$scan_state.$$" 2>/dev/null \
-                && mv "$scan_state.$$" "$scan_state" 2>/dev/null
+            scan_i=$(( scan_i + scan_di ))
+            scan_o=$(( scan_o + scan_do ))
+            scan_c=$(( scan_c + scan_dc ))
+            scan_r=$(( scan_r + scan_dr ))
+            { printf '%s %s %s %s %s %s\n' "$scan_end" "$scan_last" \
+                "$scan_i" "$scan_o" "$scan_c" "$scan_r" > "$scan_state.$$" \
+                && mv "$scan_state.$$" "$scan_state"; } 2>/dev/null || :
         fi
     fi
 
@@ -145,10 +165,12 @@ session_total() {
     sess_dir=${transcript%/*}
     for sess_cand in "$sess_dir/subagents" "$sess_dir/$sess_stem/subagents"; do
         [ -d "$sess_cand" ] || continue
-        for sess_f in "$sess_cand"/agent-*.jsonl; do
-            [ -e "$sess_f" ] || continue
+        while IFS= read -r sess_f; do
+            [ -n "$sess_f" ] || continue
             scan_transcript "$sess_f" 1
-        done
+        done <<EOF
+$(find "$sess_cand" -type f -name 'agent-*.jsonl' 2>/dev/null)
+EOF
     done
 
     printf '%s' "$(( SESS_IN + SESS_OUT + SESS_CC + SESS_CR ))"
@@ -209,7 +231,5 @@ sep
 printf '%s󰉋 %s%s' "$teal" "$directory" "$reset"
 sep
 printf '%s󰘬 %s%s' "$mauve" "$branch" "$reset"
-sep
-printf '%s+%s%s %s−%s%s' "$green" "$added" "$reset" "$red" "$removed" "$reset"
 sep
 printf '%sΣ %s%s\n' "$overlay" "$total" "$reset"
