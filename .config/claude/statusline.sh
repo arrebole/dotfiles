@@ -1,14 +1,9 @@
 #!/usr/bin/env sh
-# 渲染紧凑的 Claude Code 状态栏。
-# 配色取自 Catppuccin Mocha，与 tmux 状态栏保持同一套视觉语言。
 
 set -eu
 
 input=$(cat)
 
-# 一次 jq 取齐所有字段，每行一个，顺序与下面的 read 一一对应。
-# 上下文体积 = 下一轮要重读的那些 token（新输入 + 两个 cache 半区），不算 output_tokens，
-# 与 used_percentage 的口径一致。
 fields=$(printf '%s' "$input" | jq -r '
     (.context_window.current_usage // {}) as $u
     | (.model.display_name // "-"),
@@ -28,10 +23,6 @@ fields=$(printf '%s' "$input" | jq -r '
 $fields
 EOF
 
-# ---------------------------------------------------------------------------
-# 配色 —— Catppuccin Mocha 24bit 真实色（与 tmux 状态栏同一组取值）
-#   不用 ANSI-16，避免落到终端那套偏灰的柔和色上。
-# ---------------------------------------------------------------------------
 if [ -n "${NO_COLOR:-}" ]; then
     blue='' mauve='' teal='' green='' yellow='' red='' surface='' overlay='' reset=''
 else
@@ -47,7 +38,6 @@ else
     reset="${escape}[0m"
 fi
 
-# 段间分隔 —— 与 tmux 状态栏同款细竖线，替掉 ASCII | 的锯齿感。
 sep() {
     printf ' %s│%s ' "$surface" "$reset"
 }
@@ -65,25 +55,6 @@ case "$cwd" in
 esac
 [ -n "$directory" ] || directory=/
 
-# 会话累计 token 消耗 —— statusline 自己没给这个数，得从 transcript 累加：
-#   · context_window.total_* 是「当前上下文」而不是会话累计（见上面那段注释）；
-#   · transcript 里的 cost-state 行只在会话收尾/恢复时才写，实时会话里一条都没有
-#     （实测：跑着的会话 0 条，收尾过的会话 16 条），所以它不能当实时数据源。
-#
-# 代价控制：一整场会话的 transcript 能到几十 MB，每次渲染全量扫一遍是 O(文件大小)
-#   —— 实测 1MB 时 75ms/次，30MB 就是几百 ms。这里改成按字节 offset 增量读，
-#   状态（offset + 累计值 + 上一行的 message.id）落在 TMPDIR，每次只处理新增的
-#   那几 KB。状态丢了/文件被截断都只是重扫一次，不影响正确性。
-#
-# 去重：同一次 API 响应在 transcript 里会被写成连续 2~3 行（内容完全相同，实测
-#   77 组重复全部连续且逐字相同），所以「和上一行同 message.id 就跳过」就能精确
-#   去重，不必维护 id 集合。非连续重复不存在。
-#
-# 范围：主 transcript + <session-id>/subagents/ 下所有 agent-*.jsonl（含 workflows/wf_*/）。subagent 烧的 token
-#   也是这个会话烧的，一并计入；主 transcript 里若出现 isSidechain 行则跳过
-#   （CLI 将来改成内联时不会和独立文件重复计数，这也是 ccstatusline PR#441 的守卫）。
-#   注意 subagent 的 transcript 只记 input/cache，output 恒为 0（CLI 现状），
-#   所以它们的 output 会少算一点点。
 scan_range() {   # 文件 起始offset 结束offset
     tail -c "+$(( $2 + 1 ))" "$1" 2>/dev/null | head -c "$(( $3 - $2 ))"
 }
@@ -106,8 +77,6 @@ scan_transcript() {
         scan_off=0 scan_last= scan_i=0 scan_o=0 scan_c=0 scan_r=0
     fi
 
-    # 只处理 [scan_off, scan_end)：上限钉死在刚取到的 size，之后追加的内容留给下一轮；
-    # 末尾没写完的半行也退回去，保证 offset 永远落在行首。
     scan_end=$scan_size
     if [ "$scan_size" -gt "$scan_off" ]; then
         read -r scan_nl scan_tail <<EOF
